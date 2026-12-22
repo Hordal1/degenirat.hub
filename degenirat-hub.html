@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>degenirat hub</title>
+<style>
+:root{--deep:#05041a;--bg:#0a0936;--card:#100e44;--accent:#a5b4fc;--soft:#c7d2fe;--muted:#9ea4d6;--line:#a5b4fc2e;--mx:50vw;--my:30vh;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--soft);font:16px/1.6 system-ui,"Segoe UI",sans-serif;min-height:100vh}
+.fx,.fx i{position:fixed;inset:0;pointer-events:none}
+.fx{opacity:0;transition:opacity .4s}.fx.on{opacity:1}
+.glow{background:radial-gradient(480px at var(--mx) var(--my),#6366f140,transparent 70%)}
+.dots{background:radial-gradient(var(--accent) 1px,transparent 1.5px) 0 0/22px 22px;-webkit-mask:radial-gradient(220px at var(--mx) var(--my),#000,transparent);mask:radial-gradient(220px at var(--mx) var(--my),#000,transparent);opacity:.6}
+.fx .ring{inset:auto;left:var(--mx);top:var(--my);width:44px;height:44px;border:1px solid #a5b4fc80;border-radius:50%;transform:translate(-50%,-50%)}
+.wrap{position:relative;max-width:820px;margin:auto;padding:0 20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{padding:18px 0;justify-content:space-between;border-bottom:1px solid var(--line)}
+button,input{font:inherit;border-radius:999px;border:1px solid var(--line);background:var(--deep);color:var(--soft);padding:7px 18px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--accent)}
+.main{background:var(--accent);border-color:var(--accent);color:var(--deep)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.badge{font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:2px 12px;color:var(--muted)}
+.owner{color:var(--deep);background:var(--soft)}
+header{padding:64px 0 40px}
+h1{font-size:clamp(2.6rem,9vw,4.8rem);line-height:1;letter-spacing:-.04em;color:#fff}
+header p{color:var(--muted);margin:14px 0 24px}
+h2{margin:48px 0 14px;font-size:1.4rem}
+article,details,dialog{background:var(--card);border:1px solid var(--line);border-radius:26px}
+article{padding:18px;margin-bottom:16px}
+article .row{justify-content:space-between;margin-bottom:12px}
+h3{overflow-wrap:anywhere}
+pre,textarea{background:var(--deep);border:1px solid var(--line);border-radius:18px;font:13px/1.7 ui-monospace,Consolas,monospace;color:var(--soft);tab-size:4}
+pre{overflow:auto;padding:14px 0;counter-reset:n}
+pre span.l{display:block;min-width:max-content;padding-right:16px;min-height:1.7em}
+pre span.l:before{counter-increment:n;content:counter(n);display:inline-block;width:3.2em;padding-right:1.1em;text-align:right;color:#9ea4d680;user-select:none}
+.c{color:var(--muted);font-style:italic}.s{color:#9fe3b5}.k{color:#d8a8ff}.f{color:var(--accent)}.n{color:#ffc58f}
+details{padding:14px 22px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);padding-top:8px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:22px 0;color:var(--muted);font-size:.9rem}
+dialog{margin:auto;width:min(560px,94vw);padding:22px;color:var(--soft)}
+dialog::backdrop{background:#05041ac0;backdrop-filter:blur(5px)}
+dialog input,textarea{width:100%;margin-top:12px}
+textarea{padding:14px;resize:vertical}
+dialog .row{justify-content:flex-end;margin-top:14px}
+.err{color:#ff9db0;font-size:.9rem;min-height:1.4em;margin-top:6px}
+#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;justify-items:end;z-index:9}
+#toasts div{background:var(--soft);color:var(--deep);border-radius:999px;padding:8px 18px;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"><i class="glow"></i><i class="dots"></i><i class="ring"></i></div>
+<div class="wrap">
+<nav class="row">
+  <div class="row"><b>degenirat hub</b><span class="badge" id="badge"></span></div>
+  <div class="row"><button id="add" hidden>+ Add</button><button id="lock"></button></div>
+</nav>
+<header>
+  <h1>degenirat hub</h1>
+  <p>Author: hordal. Minimalist Roblox scripts. Copy and run.</p>
+  <div class="row"><button class="main" id="all">Copy all</button><span class="badge" id="count"></span></div>
+</header>
+<main>
+  <section id="list" aria-label="Scripts"></section>
+  <h2>FAQ</h2>
+  <details><summary>Is it safe to run these scripts?</summary><p>Only when there are no active ban waves. It is best to use alt accounts right now, and degenirat hub is not responsible for any bans on your accounts.</p></details>
+  <details><summary>How do I run these?</summary><p>Copy the script from a card and paste it into your executor or game setup.</p></details>
+</main>
+<footer>degenirat hub · author: hordal. Not affiliated with Roblox.</footer>
+</div>
+
+<dialog id="unlock" aria-label="Unlock owner mode">
+  <form id="uform">
+    <h3>Unlock owner mode</h3>
+    <input type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+    <div class="err" id="uerr" role="alert"></div>
+    <div class="row"><button type="button" data-close>Cancel</button><button class="main">Unlock</button></div>
+  </form>
+</dialog>
+<dialog id="editor" aria-label="Script editor">
+  <form id="eform">
+    <h3 id="etitle"></h3>
+    <input id="title" placeholder="Title" aria-label="Title" maxlength="80" required>
+    <textarea id="code" rows="10" placeholder="Lua code" aria-label="Lua code" spellcheck="false" required></textarea>
+    <div class="err" id="eerr" role="alert"></div>
+    <div class="row"><button type="button" data-close>Cancel</button><button class="main">Save</button></div>
+  </form>
+</dialog>
+<div id="toasts" role="status"></div>
+
+<script>
+const OWNER_PIN_HASH="dbbb75d7a8d66db65e9bf4be59dac1192b9b8f79e405a78cce6b597d88c3d8ab";
+// Scripts every visitor sees. Edit this list to publish for everyone.
+const DEFAULTS=[
+{title:"Loader template",code:`-- Replace the URL with your own script
+loadstring(game:HttpGet("https://example.com/script.lua"))()`},
+{title:"Sprint on Shift",code:`-- LocalScript in StarterCharacterScripts
+local input = game:GetService("UserInputService")
+local humanoid = script.Parent:WaitForChild("Humanoid")
+
+input.InputBegan:Connect(function(key, typing)
+    if not typing and key.KeyCode == Enum.KeyCode.LeftShift then
+        humanoid.WalkSpeed = 26
+    end
+end)
+input.InputEnded:Connect(function(key)
+    if key.KeyCode == Enum.KeyCode.LeftShift then
+        humanoid.WalkSpeed = 16
+    end
+end)`}];
+
+const $=s=>document.querySelector(s);
+const store={
+  get(s,k){try{return window[s].getItem(k)}catch{return null}},
+  set(s,k,v){try{v===null?window[s].removeItem(k):window[s].setItem(k,v);return true}catch{return false}}
+};
+let scripts=DEFAULTS.map(x=>({...x}));
+try{
+  const saved=JSON.parse(store.get("localStorage","dh_scripts"));
+  if(Array.isArray(saved))scripts=saved.filter(x=>x&&typeof x.title=="string"&&typeof x.code=="string");
+}catch{}
+let owner=store.get("sessionStorage","dh_owner")==="1",editing=null;
+
+function toast(text){
+  const t=document.createElement("div");
+  t.textContent=text;$("#toasts").append(t);
+  setTimeout(()=>t.remove(),2400);
+}
+const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const RE=/(--.*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(local|function|end|if|then|else|elseif|for|in|do|while|return|not|and|or|true|false|nil)\b|\b(loadstring|game|HttpGet|HttpGetAsync|workspace|script|task|wait|print)\b|\b(\d+(?:\.\d+)?)\b/g;
+function highlight(line){
+  let out="",last=0;
+  for(const m of line.matchAll(RE)){
+    const cls="cskfn"[m.slice(1).findIndex(g=>g!==undefined)];
+    out+=esc(line.slice(last,m.index))+`<span class="${cls}">${esc(m[0])}</span>`;
+    last=m.index+m[0].length;
+  }
+  return out+esc(line.slice(last));
+}
+function render(){
+  $("#badge").textContent=owner?"OWNER":"PUBLIC";
+  $("#badge").classList.toggle("owner",owner);
+  $("#add").hidden=!owner;
+  $("#lock").textContent=owner?"Lock":"Unlock";
+  $("#count").textContent=`${scripts.length} script${scripts.length==1?"":"s"}`;
+  $("#all").disabled=!scripts.length;
+  $("#list").innerHTML=scripts.map((x,i)=>`<article>
+    <div class="row"><h3>${esc(x.title)}</h3><div>
+    <button class="main" data-a="copy" data-i="${i}">Copy</button>
+    ${owner?`<button data-a="edit" data-i="${i}">Edit</button> <button data-a="del" data-i="${i}">Delete</button>`:""}
+    </div></div>
+    <pre tabindex="0"><code>${x.code.split("\n").map(l=>`<span class="l">${highlight(l)}</span>`).join("")}</code></pre>
+  </article>`).join("")||"<p>No scripts yet.</p>";
+}
+function save(message){
+  const ok=store.set("localStorage","dh_scripts",JSON.stringify(scripts));
+  render();
+  toast(ok?message:"Storage is blocked, changes will be lost on reload");
+}
+async function copy(text){
+  let ok=true;
+  try{await navigator.clipboard.writeText(text)}
+  catch{
+    const t=document.createElement("textarea");
+    t.value=text;document.body.append(t);t.select();
+    ok=document.execCommand("copy");t.remove();
+  }
+  toast(ok?"Copied":"Copy failed, select the code manually");
+}
+function openEditor(i){
+  editing=i;
+  $("#etitle").textContent=i===null?"Add script":"Edit script";
+  $("#title").value=scripts[i]?.title??"";
+  $("#code").value=scripts[i]?.code??"";
+  $("#eerr").textContent="";
+  $("#editor").showModal();
+}
+
+$("#all").onclick=()=>copy(scripts.map(x=>`-- ${x.title}\n${x.code}`).join("\n\n"));
+$("#add").onclick=()=>owner&&openEditor(null);
+$("#lock").onclick=()=>{
+  if(owner){
+    owner=false;store.set("sessionStorage","dh_owner",null);render();toast("Locked");
+  }else{
+    $("#uform").reset();$("#uerr").textContent="";$("#unlock").showModal();
+  }
+};
+$("#list").onclick=e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  const i=+b.dataset.i,a=b.dataset.a;
+  if(a=="copy")return copy(scripts[i].code);
+  if(!owner)return;
+  if(a=="edit")return openEditor(i);
+  if(b.dataset.sure){scripts.splice(i,1);return save("Script deleted")}
+  b.dataset.sure=1;b.textContent="Confirm delete";
+  setTimeout(()=>{delete b.dataset.sure;b.textContent="Delete"},3000);
+};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+
+$("#uform").onsubmit=async e=>{
+  e.preventDefault();
+  if(!crypto.subtle)return $("#uerr").textContent="Unlock needs HTTPS or localhost.";
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode($("#pw").value));
+  const hex=Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,"0")).join("");
+  if(hex!==OWNER_PIN_HASH)return $("#uerr").textContent="Wrong password.";
+  owner=true;store.set("sessionStorage","dh_owner","1");
+  $("#uform").reset();$("#unlock").close();render();toast("Owner mode unlocked");
+};
+$("#eform").onsubmit=e=>{
+  e.preventDefault();
+  if(!owner)return;
+  const title=$("#title").value.trim(),code=$("#code").value.replace(/\r/g,"").trimEnd();
+  if(!title||!code)return $("#eerr").textContent="Add a title and some code.";
+  editing===null?scripts.unshift({title,code}):scripts[editing]={title,code};
+  $("#editor").close();
+  save("Script saved");
+};
+
+const fx=$(".fx"),root=document.documentElement,calm=matchMedia("(prefers-reduced-motion:reduce)");
+let x=0,y=0,tx=0,ty=0,frame=0;
+function track(){
+  const k=calm.matches?1:.14;
+  x+=(tx-x)*k;y+=(ty-y)*k;
+  root.style.setProperty("--mx",x+"px");root.style.setProperty("--my",y+"px");
+  frame=Math.abs(tx-x)+Math.abs(ty-y)>.4?requestAnimationFrame(track):0;
+}
+addEventListener("pointermove",e=>{
+  tx=e.clientX;ty=e.clientY;
+  if(!fx.classList.contains("on")){x=tx;y=ty;fx.classList.add("on")}
+  frame||=requestAnimationFrame(track);
+});
+root.addEventListener("pointerleave",()=>fx.classList.remove("on"));
+render();
+</script>
+</body>
+</html>
